@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDS — Dataset Attributes &amp; Model Info</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥷</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <link rel="stylesheet" href="/static/css/style.css?v=1.1" />
+  <link rel="stylesheet" href="/static/css/attributes.css?v=1.2" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="/static/assets/logo.svg" alt="Logo" class="brand-icon"
+        style="height:32px;width:32px;object-fit:contain;border-radius:5px;margin-right:8px;">
+      <span class="brand-title">IDS <span class="brand-sub">DATASET REFERENCE</span></span>
+    </div>
+    <div class="topbar-meta">
+      <a href="/" class="btn btn-primary btn-sm" style="text-decoration:none;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </header>
+
+  <main class="attr-root">
+
+    <!-- ── INTRO ── -->
+    <section class="attr-intro card">
+      <h1 class="attr-hero-title">
+        <i class="fa-solid fa-list-check"></i> Dataset Attributes &amp; Model Reference
+      </h1>
+      <p class="attr-hero-sub">
+        Select a dataset tab to explore its full attribute list and attack type descriptions.
+        <span class="attr-highlight-legend">
+          <span class="attr-badge-key">&#9733; Highlighted</span> attributes are the
+          <strong>9 Global Features</strong> extracted and used by our
+          <strong>XGBoost + Isolation Forest</strong> hybrid engine.
+        </span>
+      </p>
+
+      <!-- 9-Feature Unclassified Note -->
+      <div class="attr-nine-feature-box">
+        <div class="attr-nine-title">
+          <i class="fa-solid fa-robot"></i> Using Auto-Detect (Unclassified Dataset) Mode?
+        </div>
+        <p>When you select <strong>Auto-Detect</strong> in the Batch Detect panel, the system fingerprints your CSV schema automatically.
+        If the schema cannot be matched to any known dataset, it falls back to the
+        <strong>9-column Global Feature Vector</strong> format. Your CSV must then include
+        <strong>exactly these 9 columns</strong> for detection to work correctly:</p>
+        <div class="attr-nine-cols">
+          <span class="attr-tag key">duration</span>
+          <span class="attr-tag key">src_bytes</span>
+          <span class="attr-tag key">dst_bytes</span>
+          <span class="attr-tag key">total_fwd_pkts</span>
+          <span class="attr-tag key">total_bwd_pkts</span>
+          <span class="attr-tag key">proto_tcp</span>
+          <span class="attr-tag key">proto_udp</span>
+          <span class="attr-tag key">proto_icmp</span>
+          <span class="attr-tag key">proto_other</span>
+        </div>
+        <p class="attr-nine-note">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Missing any of these columns will cause zero-filled values and <strong>significantly reduces accuracy</strong>.
+          For best results, always use a dataset-specific model.
+        </p>
+      </div>
+
+      <!-- Accuracy Advantage -->
+      <div class="attr-advantage-row">
+        <div class="attr-advantage-card cyan">
+          <div class="attr-adv-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <div>
+            <div class="attr-adv-title">Dataset-Specific Model</div>
+            <div class="attr-adv-desc">When trained on a specific dataset (NSL-KDD, UNSW-NB15, CIC-IDS2017), our model learns precise feature distributions, attack signatures, and class boundaries — achieving <strong>higher accuracy, better F1 scores, and fewer false positives</strong>.</div>
+          </div>
+        </div>
+        <div class="attr-advantage-card magenta">
+          <div class="attr-adv-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div>
+            <div class="attr-adv-title">Auto-Detect (Unclassified) Mode</div>
+            <div class="attr-adv-desc">The auto-schema engine fingerprints the column layout first, then selects the closest model — introducing uncertainty. This generalised approach sacrifices precision for flexibility, making it <strong>less accurate than a dataset-specific model</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DATASET TABS + ATTRIBUTE PANELS ── -->
+    <div class="attr-main-grid">
+      <div class="attr-left">
+
+        <!-- Tab Row -->
+        <div class="attr-tab-row">
+          <button class="attr-tab active" id="tab-nsl" onclick="selectDataset('nsl-kdd')">
+            <span class="attr-tab-icon"><i class="fa-solid fa-database"></i></span> NSL-KDD
+            <span class="attr-tab-count">43 attrs</span>
+          </button>
+          <button class="attr-tab" id="tab-unsw" onclick="selectDataset('unsw-nb15')">
+            <span class="attr-tab-icon"><i class="fa-solid fa-shield-halved"></i></span> UNSW-NB15
+            <span class="attr-tab-count">45 attrs</span>
+          </button>
+          <button class="attr-tab" id="tab-cic" onclick="selectDataset('cic-ids2017')">
+            <span class="attr-tab-icon"><i class="fa-solid fa-network-wired"></i></span> CIC-IDS2017
+            <span class="attr-tab-count">79 attrs</span>
+          </button>
+        </div>
+
+        <!-- NSL-KDD -->
+        <div class="attr-panel card" id="panel-nsl-kdd">
+          <h2 class="card-title"><i class="fa-solid fa-database"></i> NSL-KDD — Full Attribute List</h2>
+          <p class="attr-panel-desc">43 columns covering connection-level statistics, protocol metadata, and traffic behaviour rates. Contains <strong>Normal + 4 attack families</strong>.</p>
+          <div class="attr-grid">
+            <span class="attr-tag key">duration &#9733;</span>
+            <span class="attr-tag">protocol_type</span>
+            <span class="attr-tag">service</span>
+            <span class="attr-tag">flag</span>
+            <span class="attr-tag key">src_bytes &#9733;</span>
+            <span class="attr-tag key">dst_bytes &#9733;</span>
+            <span class="attr-tag">land</span>
+            <span class="attr-tag">wrong_fragment</span>
+            <span class="attr-tag">urgent</span>
+            <span class="attr-tag">hot</span>
+            <span class="attr-tag">num_failed_logins</span>
+            <span class="attr-tag">logged_in</span>
+            <span class="attr-tag">num_compromised</span>
+            <span class="attr-tag">root_shell</span>
+            <span class="attr-tag">su_attempted</span>
+            <span class="attr-tag">num_root</span>
+            <span class="attr-tag">num_file_creations</span>
+            <span class="attr-tag">num_shells</span>
+            <span class="attr-tag">num_access_files</span>
+            <span class="attr-tag">num_outbound_cmds</span>
+            <span class="attr-tag">is_host_login</span>
+            <span class="attr-tag">is_guest_login</span>
+            <span class="attr-tag">count</span>
+            <span class="attr-tag">srv_count</span>
+            <span class="attr-tag">serror_rate</span>
+            <span class="attr-tag">srv_serror_rate</span>
+            <span class="attr-tag">rerror_rate</span>
+            <span class="attr-tag">srv_rerror_rate</span>
+            <span class="attr-tag">same_srv_rate</span>
+            <span class="attr-tag">diff_srv_rate</span>
+            <span class="attr-tag">srv_diff_host_rate</span>
+            <span class="attr-tag">dst_host_count</span>
+            <span class="attr-tag">dst_host_srv_count</span>
+            <span class="attr-tag">dst_host_same_srv_rate</span>
+            <span class="attr-tag">dst_host_diff_srv_rate</span>
+            <span class="attr-tag">dst_host_same_src_port_rate</span>
+            <span class="attr-tag">dst_host_srv_diff_host_rate</span>
+            <span class="attr-tag">dst_host_serror_rate</span>
+            <span class="attr-tag">dst_host_srv_serror_rate</span>
+            <span class="attr-tag">dst_host_rerror_rate</span>
+            <span class="attr-tag">dst_host_srv_rerror_rate</span>
+            <span class="attr-tag key">proto_tcp &#9733;</span>
+            <span class="attr-tag key">proto_udp &#9733;</span>
+            <span class="attr-tag key">proto_icmp &#9733;</span>
+            <span class="attr-tag key">proto_other &#9733;</span>
+            <span class="attr-tag label-tag">label</span>
+            <span class="attr-tag">difficulty</span>
+          </div>
+          <div class="attr-key-legend">
+            <span class="attr-tag key">attr &#9733;</span> = Extracted as Global Feature &amp; fed into the hybrid model
+          </div>
+
+          <h3 class="attr-attack-header">
+            <i class="fa-solid fa-triangle-exclamation"></i> Attack Types — Click to view description
+          </h3>
+          <div class="attack-card-row">
+            <div class="attack-card" onclick="showAttack('nsl','dos')">
+              <span class="attack-card-icon"><i class="fa-solid fa-fire"></i></span><span>DoS</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('nsl','probe')">
+              <span class="attack-card-icon"><i class="fa-solid fa-magnifying-glass"></i></span><span>Probe</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('nsl','r2l')">
+              <span class="attack-card-icon"><i class="fa-solid fa-lock-open"></i></span><span>R2L</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('nsl','u2r')">
+              <span class="attack-card-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span><span>U2R</span>
+            </div>
+          </div>
+          <div class="attack-desc-box hidden" id="attack-desc-nsl">
+            <button class="attack-desc-close" onclick="hideAttackDesc('nsl')"><i class="fa-solid fa-xmark"></i></button>
+            <div id="attack-desc-nsl-content"></div>
+          </div>
+        </div>
+
+        <!-- UNSW-NB15 -->
+        <div class="attr-panel card hidden" id="panel-unsw-nb15">
+          <h2 class="card-title"><i class="fa-solid fa-shield-halved"></i> UNSW-NB15 — Full Attribute List</h2>
+          <p class="attr-panel-desc">45 features extracted using the Argus tool from packet statistics. Covers <strong>Normal + 9 attack categories</strong>.</p>
+          <div class="attr-grid">
+            <span class="attr-tag key">duration &#9733;</span>
+            <span class="attr-tag key">proto &#9733;</span>
+            <span class="attr-tag">service</span>
+            <span class="attr-tag">state</span>
+            <span class="attr-tag key">spkts &#9733;</span>
+            <span class="attr-tag key">dpkts &#9733;</span>
+            <span class="attr-tag key">sbytes &#9733;</span>
+            <span class="attr-tag key">dbytes &#9733;</span>
+            <span class="attr-tag">rate</span>
+            <span class="attr-tag">sttl</span>
+            <span class="attr-tag">dttl</span>
+            <span class="attr-tag">sload</span>
+            <span class="attr-tag">dload</span>
+            <span class="attr-tag">sloss</span>
+            <span class="attr-tag">dloss</span>
+            <span class="attr-tag">sinpkt</span>
+            <span class="attr-tag">dinpkt</span>
+            <span class="attr-tag">sjit</span>
+            <span class="attr-tag">djit</span>
+            <span class="attr-tag">swin</span>
+            <span class="attr-tag">stcpb</span>
+            <span class="attr-tag">dtcpb</span>
+            <span class="attr-tag">dwin</span>
+            <span class="attr-tag">tcprtt</span>
+            <span class="attr-tag">synack</span>
+            <span class="attr-tag">ackdat</span>
+            <span class="attr-tag">smean</span>
+            <span class="attr-tag">dmean</span>
+            <span class="attr-tag">trans_depth</span>
+            <span class="attr-tag">response_body_len</span>
+            <span class="attr-tag">ct_srv_src</span>
+            <span class="attr-tag">ct_state_ttl</span>
+            <span class="attr-tag">ct_dst_ltm</span>
+            <span class="attr-tag">ct_src_dport_ltm</span>
+            <span class="attr-tag">ct_dst_sport_ltm</span>
+            <span class="attr-tag">ct_dst_src_ltm</span>
+            <span class="attr-tag">is_ftp_login</span>
+            <span class="attr-tag">ct_ftp_cmd</span>
+            <span class="attr-tag">ct_flw_http_mthd</span>
+            <span class="attr-tag">ct_src_ltm</span>
+            <span class="attr-tag">ct_srv_dst</span>
+            <span class="attr-tag">is_sm_ips_ports</span>
+            <span class="attr-tag label-tag">attack_cat</span>
+            <span class="attr-tag label-tag">label</span>
+          </div>
+          <div class="attr-key-legend">
+            <span class="attr-tag key">attr &#9733;</span> = Extracted as Global Feature &amp; fed into the hybrid model
+          </div>
+
+          <h3 class="attr-attack-header">
+            <i class="fa-solid fa-triangle-exclamation"></i> Attack Types — Click to view description
+          </h3>
+          <div class="attack-card-row">
+            <div class="attack-card" onclick="showAttack('unsw','analysis')">
+              <span class="attack-card-icon"><i class="fa-solid fa-flask"></i></span><span>Analysis</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','backdoor')">
+              <span class="attack-card-icon"><i class="fa-solid fa-door-open"></i></span><span>Backdoor</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','dos')">
+              <span class="attack-card-icon"><i class="fa-solid fa-fire"></i></span><span>DoS</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','exploit')">
+              <span class="attack-card-icon"><i class="fa-solid fa-bomb"></i></span><span>Exploit</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','fuzzer')">
+              <span class="attack-card-icon"><i class="fa-solid fa-dice"></i></span><span>Fuzzer</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','generic')">
+              <span class="attack-card-icon"><i class="fa-solid fa-gear"></i></span><span>Generic</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','recon')">
+              <span class="attack-card-icon"><i class="fa-solid fa-satellite-dish"></i></span><span>Recon</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','shellcode')">
+              <span class="attack-card-icon"><i class="fa-solid fa-terminal"></i></span><span>Shellcode</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('unsw','worm')">
+              <span class="attack-card-icon"><i class="fa-solid fa-bug"></i></span><span>Worm</span>
+            </div>
+          </div>
+          <div class="attack-desc-box hidden" id="attack-desc-unsw">
+            <button class="attack-desc-close" onclick="hideAttackDesc('unsw')"><i class="fa-solid fa-xmark"></i></button>
+            <div id="attack-desc-unsw-content"></div>
+          </div>
+        </div>
+
+        <!-- CIC-IDS2017 -->
+        <div class="attr-panel card hidden" id="panel-cic-ids2017">
+          <h2 class="card-title"><i class="fa-solid fa-network-wired"></i> CIC-IDS2017 — Full Attribute List</h2>
+          <p class="attr-panel-desc">79 flow-level features extracted using CICFlowMeter from Mon–Fri traffic captures. Covers <strong>Benign + 14 attack variants</strong>.</p>
+          <div class="attr-grid">
+            <span class="attr-tag key">Flow Duration &#9733;</span>
+            <span class="attr-tag key">Total Fwd Packets &#9733;</span>
+            <span class="attr-tag key">Total Backward Packets &#9733;</span>
+            <span class="attr-tag key">Total Length of Fwd Packets &#9733;</span>
+            <span class="attr-tag key">Total Length of Bwd Packets &#9733;</span>
+            <span class="attr-tag">Fwd Packet Length Max</span>
+            <span class="attr-tag">Fwd Packet Length Min</span>
+            <span class="attr-tag">Fwd Packet Length Mean</span>
+            <span class="attr-tag">Fwd Packet Length Std</span>
+            <span class="attr-tag">Bwd Packet Length Max</span>
+            <span class="attr-tag">Bwd Packet Length Min</span>
+            <span class="attr-tag">Bwd Packet Length Mean</span>
+            <span class="attr-tag">Bwd Packet Length Std</span>
+            <span class="attr-tag">Flow Bytes/s</span>
+            <span class="attr-tag">Flow Packets/s</span>
+            <span class="attr-tag">Flow IAT Mean</span>
+            <span class="attr-tag">Flow IAT Std</span>
+            <span class="attr-tag">Flow IAT Max</span>
+            <span class="attr-tag">Flow IAT Min</span>
+            <span class="attr-tag">Fwd IAT Total</span>
+            <span class="attr-tag">Fwd IAT Mean</span>
+            <span class="attr-tag">Fwd IAT Std</span>
+            <span class="attr-tag">Fwd IAT Max</span>
+            <span class="attr-tag">Fwd IAT Min</span>
+            <span class="attr-tag">Bwd IAT Total</span>
+            <span class="attr-tag">Bwd IAT Mean</span>
+            <span class="attr-tag">Bwd IAT Std</span>
+            <span class="attr-tag">Bwd IAT Max</span>
+            <span class="attr-tag">Bwd IAT Min</span>
+            <span class="attr-tag">Fwd PSH Flags</span>
+            <span class="attr-tag">Bwd PSH Flags</span>
+            <span class="attr-tag">Fwd URG Flags</span>
+            <span class="attr-tag">Bwd URG Flags</span>
+            <span class="attr-tag">Fwd Header Length</span>
+            <span class="attr-tag">Bwd Header Length</span>
+            <span class="attr-tag">Fwd Packets/s</span>
+            <span class="attr-tag">Bwd Packets/s</span>
+            <span class="attr-tag">Min Packet Length</span>
+            <span class="attr-tag">Max Packet Length</span>
+            <span class="attr-tag">Packet Length Mean</span>
+            <span class="attr-tag">Packet Length Std</span>
+            <span class="attr-tag">Packet Length Variance</span>
+            <span class="attr-tag">FIN Flag Count</span>
+            <span class="attr-tag">SYN Flag Count</span>
+            <span class="attr-tag">RST Flag Count</span>
+            <span class="attr-tag">PSH Flag Count</span>
+            <span class="attr-tag">ACK Flag Count</span>
+            <span class="attr-tag">URG Flag Count</span>
+            <span class="attr-tag">CWE Flag Count</span>
+            <span class="attr-tag">ECE Flag Count</span>
+            <span class="attr-tag">Down/Up Ratio</span>
+            <span class="attr-tag">Average Packet Size</span>
+            <span class="attr-tag">Avg Fwd Segment Size</span>
+            <span class="attr-tag">Avg Bwd Segment Size</span>
+            <span class="attr-tag">Fwd Avg Bytes/Bulk</span>
+            <span class="attr-tag">Fwd Avg Packets/Bulk</span>
+            <span class="attr-tag">Fwd Avg Bulk Rate</span>
+            <span class="attr-tag">Bwd Avg Bytes/Bulk</span>
+            <span class="attr-tag">Bwd Avg Packets/Bulk</span>
+            <span class="attr-tag">Bwd Avg Bulk Rate</span>
+            <span class="attr-tag">Subflow Fwd Packets</span>
+            <span class="attr-tag">Subflow Fwd Bytes</span>
+            <span class="attr-tag">Subflow Bwd Packets</span>
+            <span class="attr-tag">Subflow Bwd Bytes</span>
+            <span class="attr-tag">Init_Win_bytes_forward</span>
+            <span class="attr-tag">Init_Win_bytes_backward</span>
+            <span class="attr-tag">act_data_pkt_fwd</span>
+            <span class="attr-tag">min_seg_size_forward</span>
+            <span class="attr-tag">Active Mean</span>
+            <span class="attr-tag">Active Std</span>
+            <span class="attr-tag">Active Max</span>
+            <span class="attr-tag">Active Min</span>
+            <span class="attr-tag">Idle Mean</span>
+            <span class="attr-tag">Idle Std</span>
+            <span class="attr-tag">Idle Max</span>
+            <span class="attr-tag">Idle Min</span>
+            <span class="attr-tag label-tag">Label</span>
+          </div>
+          <div class="attr-key-legend">
+            <span class="attr-tag key">attr &#9733;</span> = Extracted as Global Feature &amp; fed into the hybrid model
+          </div>
+
+          <h3 class="attr-attack-header">
+            <i class="fa-solid fa-triangle-exclamation"></i> Attack Types — Click to view description
+          </h3>
+          <div class="attack-card-row">
+            <div class="attack-card" onclick="showAttack('cic','ddos')">
+              <span class="attack-card-icon"><i class="fa-solid fa-water"></i></span><span>DDoS</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','dos')">
+              <span class="attack-card-icon"><i class="fa-solid fa-fire"></i></span><span>DoS</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','portscan')">
+              <span class="attack-card-icon"><i class="fa-solid fa-magnifying-glass"></i></span><span>PortScan</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','botnet')">
+              <span class="attack-card-icon"><i class="fa-solid fa-robot"></i></span><span>Botnet</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','brute')">
+              <span class="attack-card-icon"><i class="fa-solid fa-key"></i></span><span>BruteForce</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','infiltration')">
+              <span class="attack-card-icon"><i class="fa-solid fa-user-secret"></i></span><span>Infiltration</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','web')">
+              <span class="attack-card-icon"><i class="fa-solid fa-globe"></i></span><span>WebAttack</span>
+            </div>
+            <div class="attack-card" onclick="showAttack('cic','heartbleed')">
+              <span class="attack-card-icon"><i class="fa-solid fa-heart-crack"></i></span><span>Heartbleed</span>
+            </div>
+          </div>
+          <div class="attack-desc-box hidden" id="attack-desc-cic">
+            <button class="attack-desc-close" onclick="hideAttackDesc('cic')"><i class="fa-solid fa-xmark"></i></button>
+            <div id="attack-desc-cic-content"></div>
+          </div>
+        </div>
+
+      </div><!-- /attr-left -->
+
+      <!-- RIGHT: Model Info (tech stack + modules only) -->
+      <div class="attr-right">
+        <div class="card model-info-card">
+          <h2 class="card-title"><i class="fa-solid fa-brain"></i> Our IDS Model</h2>
+          <p class="model-info-desc">A <strong>Hybrid ML Engine</strong> combining supervised classification and unsupervised anomaly detection for both known and zero-day attacks.</p>
+
+          <h3 class="model-section-title"><i class="fa-solid fa-layer-group"></i> Tech Stack</h3>
+          <div class="tech-stack-grid">
+            <div class="tech-chip cyan">Python 3.10+</div>
+            <div class="tech-chip magenta">Flask + SocketIO</div>
+            <div class="tech-chip yellow">XGBoost</div>
+            <div class="tech-chip green">Isolation Forest</div>
+            <div class="tech-chip cyan">scikit-learn</div>
+            <div class="tech-chip magenta">pandas + numpy</div>
+            <div class="tech-chip yellow">Chart.js</div>
+            <div class="tech-chip green">joblib</div>
+            <div class="tech-chip cyan">Eventlet</div>
+            <div class="tech-chip magenta">HTML5 / CSS3 / JS</div>
+          </div>
+
+          <h3 class="model-section-title"><i class="fa-solid fa-cube"></i> Modules</h3>
+          <div class="module-list">
+            <div class="module-item">
+              <span class="module-name">preprocessing.py</span>
+              <span class="module-desc">Universal schema mapper — converts raw dataset columns to 9-feature Global Feature Vector. Handles missing values, one-hot encoding, and StandardScaler.</span>
+            </div>
+            <div class="module-item">
+              <span class="module-name">model_engine.py</span>
+              <span class="module-desc">HybridIDSEngine — XGBoostClassifier (100 est., depth 4) for classification + IsolationForest (50 est.) for zero-day anomaly detection.</span>
+            </div>
+            <div class="module-item">
+              <span class="module-name">app.py</span>
+              <span class="module-desc">Flask API gateway — file uploads, async training/detection threads, Socket.IO progress events.</span>
+            </div>
+            <div class="module-item">
+              <span class="module-name">app.js</span>
+              <span class="module-desc">Dashboard JS — Socket.IO client, Chart.js charts, chunked row rendering, CSV export.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /attr-main-grid -->
+
+    <!-- ── FLOW DIAGRAM — FULL WIDTH CENTERED ── -->
+    <section class="flow-section card">
+      <h2 class="flow-section-title"><i class="fa-solid fa-diagram-project"></i> System Flow Diagram</h2>
+      <p class="flow-section-sub">End-to-end data pipeline from user upload through hybrid ML inference to dashboard output.</p>
+
+      <div class="flow-diagram-h">
+
+        <div class="flow-node flow-node-user">
+          <div class="flow-node-icon"><i class="fa-solid fa-user"></i></div>
+          <div class="flow-node-label">User</div>
+          <div class="flow-node-desc">Uploads CSV / TXT network log</div>
+        </div>
+
+        <div class="flow-arrow-h"><i class="fa-solid fa-chevron-right"></i></div>
+
+        <div class="flow-node flow-node-api">
+          <div class="flow-node-icon"><i class="fa-solid fa-server"></i></div>
+          <div class="flow-node-label">Flask API</div>
+          <div class="flow-node-desc">/api/train or /api/detect endpoint</div>
+        </div>
+
+        <div class="flow-arrow-h"><i class="fa-solid fa-chevron-right"></i></div>
+
+        <div class="flow-node flow-node-pre">
+          <div class="flow-node-icon"><i class="fa-solid fa-gears"></i></div>
+          <div class="flow-node-label">Preprocessor</div>
+          <div class="flow-node-desc">Auto-detect schema → Map to 9 Global Features → StandardScaler</div>
+        </div>
+
+        <div class="flow-arrow-h"><i class="fa-solid fa-chevron-right"></i></div>
+
+        <div class="flow-node-split">
+          <div class="flow-node flow-node-xgb">
+            <div class="flow-node-icon"><i class="fa-solid fa-bolt"></i></div>
+            <div class="flow-node-label">XGBoost</div>
+            <div class="flow-node-desc">Known attack classification with confidence score</div>
+          </div>
+          <div class="flow-split-plus"><i class="fa-solid fa-plus"></i></div>
+          <div class="flow-node flow-node-iso">
+            <div class="flow-node-icon"><i class="fa-solid fa-eye"></i></div>
+            <div class="flow-node-label">Isolation Forest</div>
+            <div class="flow-node-desc">Zero-day anomaly detection on Normal baseline</div>
+          </div>
+        </div>
+
+        <div class="flow-arrow-h"><i class="fa-solid fa-chevron-right"></i></div>
+
+        <div class="flow-node flow-node-hybrid">
+          <div class="flow-node-icon"><i class="fa-solid fa-code-branch"></i></div>
+          <div class="flow-node-label">Hybrid Logic</div>
+          <div class="flow-node-desc">If ISO=-1 AND conf &lt; 60% → Anomaly, else XGB label</div>
+        </div>
+
+        <div class="flow-arrow-h"><i class="fa-solid fa-chevron-right"></i></div>
+
+        <div class="flow-node flow-node-out">
+          <div class="flow-node-icon"><i class="fa-solid fa-chart-bar"></i></div>
+          <div class="flow-node-label">Dashboard</div>
+          <div class="flow-node-desc">Labels, confidence, metrics, charts via Socket.IO</div>
+        </div>
+
+      </div><!-- /flow-diagram-h -->
+    </section>
+
+    <!-- ── DISCLAIMER ── -->
+    <div class="disclaimer-box">
+      <div class="disclaimer-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div>
+        <strong>Disclaimer:</strong> This IDS model is built for educational and research purposes.
+        While it achieves high accuracy on standard benchmark datasets (NSL-KDD, UNSW-NB15, CIC-IDS2017),
+        <strong>it may not be 100% accurate</strong> and can make mistakes — including false positives and false negatives.
+        It should be used as a <em>supplementary analytical tool</em>, not as a primary production security system.
+        Results may vary on real-world traffic.
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/js/attributes.js"></script>
+</body>
+</html>

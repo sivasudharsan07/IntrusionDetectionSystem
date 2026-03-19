@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ IDS —Intrusion Detection System</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥷</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css?v=1.1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+
+
+  <!-- ═══════════════════════════ HEADER ═══════════════════════════════════ -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="/static/assets/logo.svg" alt="Logo" class="brand-icon"
+        style="height: 32px; width: 32px; object-fit: contain; border-radius: 5px; margin-right: 8px;">
+      <span class="brand-title">IDS <span class="brand-sub">INTRUSION DETECTION SYSTEM</span></span>
+    </div>
+    <div class="topbar-meta">
+      <a href="/attributes" class="btn btn-primary btn-sm" style="text-decoration:none;font-size:11px;padding:5px 12px;">📋 Dataset Attributes</a>
+      <span class="badge" id="conn-badge">● CONNECTING</span>
+      <select id="global-dataset" class="ds-select">
+        <option value="nsl-kdd">NSL-KDD</option>
+        <option value="unsw-nb15">UNSW-NB15</option>
+        <option value="cic-ids2017">CIC-IDS2017</option>
+      </select>
+      <span id="clock" class="clock"></span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════ MAIN GRID ════════════════════════════════ -->
+  <main class="grid-root">
+
+    <!-- ── LEFT COLUMN ──────────────────────────────────────────────────── -->
+    <aside class="left-col">
+
+      <!-- Model Status -->
+      <section class="card" id="model-status-card">
+        <h2 class="card-title">🗂 Model Status</h2>
+        <div class="model-chips" id="model-chips">
+          <div class="chip chip-unknown" id="chip-nsl-kdd">NSL-KDD</div>
+          <div class="chip chip-unknown" id="chip-unsw-nb15">UNSW-NB15</div>
+          <div class="chip chip-unknown" id="chip-cic-ids2017">CIC-IDS2017</div>
+        </div>
+      </section>
+
+      <!-- Train Panel -->
+      <section class="card" id="train-card">
+        <h2 class="card-title">🎓 Train Model</h2>
+        <div class="form-group">
+          <label>Dataset</label>
+          <select id="train-dataset" class="input"  >
+            <option value="nsl-kdd">NSL-KDD</option>
+            <option value="unsw-nb15">UNSW-NB15</option>
+            <option value="cic-ids2017">CIC-IDS2017</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Upload CSV / TXT</label>
+          <input id="train-file" class="input" type="file" accept=".csv,.txt" />
+        </div>
+        <div class="form-group">
+          <label>Sample rows <span class="hint">(0 = all)</span></label>
+          <input id="train-sample" class="input" type="number" value="5000" min="0" />
+        </div>
+        <button id="btn-train" class="btn btn-primary" onclick="startTraining()">▶ Train</button>
+
+        <div id="train-progress" class="progress-area hidden">
+          <div class="skull-loader">
+            <span class="skull">💀</span>
+            <div class="spinner"></div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="train-bar"></div>
+          </div>
+          <p class="progress-msg" id="train-msg">Loading…</p>
+        </div>
+      </section>
+
+      <!-- Detect Panel -->
+      <section class="card" id="detect-card">
+        <h2 class="card-title">🔍 Batch Detect</h2>
+        <div class="form-group">
+          <label>Dataset schema</label>
+          <select id="detect-dataset" class="input">
+            <option value="auto" selected>🤖 Auto-Detect (any dataset)</option>
+            <option value="nsl-kdd">NSL-KDD</option>
+            <option value="unsw-nb15">UNSW-NB15</option>
+            <option value="cic-ids2017">CIC-IDS2017</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Upload CSV / TXT</label>
+          <input id="detect-file" class="input" type="file" accept=".csv,.txt" />
+        </div>
+        <button id="btn-detect" class="btn btn-accent" onclick="runDetect()">🔍 Detect</button>
+        <p id="detect-status" class="status-msg"></p>
+
+        <div id="detect-progress" class="progress-area hidden">
+          <div class="skull-loader">
+            <span class="skull">💀</span>
+            <div class="spinner"></div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="detect-bar"></div>
+          </div>
+          <p class="progress-msg" id="detect-msg">Loading…</p>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ── CENTRE / MAIN AREA ────────────────────────────────────────────── -->
+    <section class="centre-col">
+
+      <!-- Stat Cards -->
+      <div class="stat-row" style="margin-bottom: 14px;">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Processed</div>
+            <div class="stat-value" id="s-total">0</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-body">
+            <div class="stat-label">Normal</div>
+            <div class="stat-value" id="s-normal">0</div>
+            <div class="stat-pct" id="s-normal-pct">—</div>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon">🚨</div>
+          <div class="stat-body">
+            <div class="stat-label">Attack</div>
+            <div class="stat-value" id="s-attack">0</div>
+            <div class="stat-pct" id="s-attack-pct">—</div>
+          </div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-body">
+            <div class="stat-label">Anomaly</div>
+            <div class="stat-value" id="s-anomaly">0</div>
+            <div class="stat-pct" id="s-anomaly-pct">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Training Result -->
+      <div class="card hidden" id="train-result-card">
+        <h2 class="card-title">📊 Training Result</h2>
+        <div class="accuracy-banner" id="accuracy-banner"></div>
+        <div class="table-wrap">
+          <table class="feed-table" id="report-table">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+                <th>Support</th>
+              </tr>
+            </thead>
+            <tbody id="report-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detection Results / Evaluation Metrics -->
+      <div class="card hidden" id="detect-result-card">
+        <div class="card-header-row">
+          <h2 class="card-title">📊 Evaluation Metrics</h2>
+          <div>
+            <span id="schema-badge" class="schema-badge"></span>
+            <button id="btn-pdf" class="btn btn-sm btn-primary pdf-hide" style="margin-left:8px;"
+              onclick="exportCSV()">💾 Save CSV</button>
+          </div>
+        </div>
+
+        <!-- Summary counters (always shown) -->
+        <div class="det-summary" id="det-summary"></div>
+
+        <!-- Metrics panel (shown when labels present) -->
+        <div id="eval-panel" class="hidden">
+          <!-- Accuracy + F1 banners -->
+          <div class="metrics-banners" id="metrics-banners"></div>
+          <!-- Per-class table -->
+          <div class="table-wrap" style="max-height:260px;margin-top:10px">
+            <table class="feed-table" id="eval-table">
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-Score</th>
+                  <th>Support</th>
+                  <th>Quality</th>
+                </tr>
+              </thead>
+              <tbody id="eval-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- No-label fallback: attack breakdown -->
+        <div id="no-label-panel" class="hidden">
+          <p class="eval-no-label-msg">⚠️ No ground-truth labels — showing detection summary only.</p>
+          <div class="table-wrap" style="max-height:220px;margin-top:8px">
+            <table class="feed-table" id="attack-breakdown-table">
+              <thead>
+                <tr>
+                  <th>Attack Category</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody id="attack-breakdown-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Per-Row Detection Table -->
+        <div style="margin-top:20px;">
+          <h3 class="card-title" style="font-size:11px; margin-bottom: 8px;">📑 Detailed Row Classifications</h3>
+          <div class="table-wrap" style="max-height:300px;">
+            <table class="feed-table" id="detect-table">
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Detected As</th>
+                  <th>Confidence</th>
+                  <th>True Label</th>
+                  <th>Alert</th>
+                </tr>
+              </thead>
+              <tbody id="detect-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ── RIGHT COLUMN ─────────────────────────────────────────────────── -->
+    <aside class="right-col">
+
+      <!-- Attack Distribution Chart -->
+      <div class="card chart-card">
+        <h2 class="card-title">🔍 Attack Distribution</h2>
+        <div style="position: relative; height: 300px; width: 100%;">
+          <canvas id="attack-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Alert Type Breakdown -->
+      <div class="card chart-card">
+        <h2 class="card-title">🛡 Alert Breakdown</h2>
+        <div style="position: relative; height: 290px; width: 100%;">
+          <canvas id="alert-chart"></canvas>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/app.js?v=1.1"></script>
+</body>
+
+</html>
